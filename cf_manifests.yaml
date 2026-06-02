@@ -1,0 +1,375 @@
+# ===========================================
+# FRONTEND SERVICE MANIFEST
+# ===========================================
+# File: manifests/frontend/manifest.yml
+---
+applications:
+- name: microservices-frontend
+  memory: 128M
+  instances: 2
+  docker:
+    image: us-central1-docker.pkg.dev/google-samples/microservices-demo/frontend:v0.10.3
+  env:
+    PORT: 8080
+    PRODUCT_CATALOG_SERVICE_ADDR: productcatalog-service.apps.tp.penso.io:443
+    CURRENCY_SERVICE_ADDR: currency-service.apps.tp.penso.io:443
+    CART_SERVICE_ADDR: cart-service.apps.tp.penso.io:443
+    RECOMMENDATION_SERVICE_ADDR: recommendation-service.apps.tp.penso.io:443
+    SHIPPING_SERVICE_ADDR: shipping-service.apps.tp.penso.io:443
+    CHECKOUT_SERVICE_ADDR: checkout-service.apps.tp.penso.io:443
+    AD_SERVICE_ADDR: ad-service.apps.tp.penso.io:443
+    ENABLE_PROFILER: "0"
+  routes:
+  - route: microservices-demo.apps.tp.penso.io
+  - route: frontend-service.apps.tp.penso.io
+  health-check-type: http
+  health-check-http-endpoint: /_healthz
+
+---
+# ===========================================
+# CART SERVICE MANIFEST
+# ===========================================
+# File: manifests/cartservice/manifest.yml
+applications:
+- name: cart-service
+  memory: 128M
+  instances: 2
+  docker:
+    image: us-central1-docker.pkg.dev/google-samples/microservices-demo/cartservice:v0.10.3
+  env:
+    REDIS_ADDR: valkey-cart.service.cf.internal:6379
+  services:
+  - valkey-cart
+  routes:
+  - route: cart-service.apps.tp.penso.io
+  health-check-type: port
+
+---
+# ===========================================
+# PRODUCT CATALOG SERVICE MANIFEST
+# ===========================================
+# File: manifests/productcatalogservice/manifest.yml
+applications:
+- name: productcatalog-service
+  memory: 128M
+  instances: 2
+  docker:
+    image: us-central1-docker.pkg.dev/google-samples/microservices-demo/productcatalogservice:v0.10.3
+  env:
+    PORT: "3550"
+    DISABLE_PROFILER: "1"
+  routes:
+  - route: productcatalog-service.apps.tp.penso.io
+  health-check-type: port
+
+---
+# ===========================================
+# CURRENCY SERVICE MANIFEST
+# ===========================================
+# File: manifests/currencyservice/manifest.yml
+applications:
+- name: currency-service
+  memory: 128M
+  instances: 2
+  docker:
+    image: us-central1-docker.pkg.dev/google-samples/microservices-demo/currencyservice:v0.10.3
+  env:
+    PORT: "7000"
+    DISABLE_PROFILER: "1"
+  routes:
+  - route: currency-service.apps.tp.penso.io
+  health-check-type: port
+
+---
+# ===========================================
+# PAYMENT SERVICE MANIFEST
+# ===========================================
+# File: manifests/paymentservice/manifest.yml
+applications:
+- name: payment-service
+  memory: 128M
+  instances: 2
+  docker:
+    image: us-central1-docker.pkg.dev/google-samples/microservices-demo/paymentservice:v0.10.3
+  env:
+    PORT: "50051"
+    DISABLE_PROFILER: "1"
+  routes:
+  - route: payment-service.apps.tp.penso.io
+  health-check-type: port
+
+---
+# ===========================================
+# SHIPPING SERVICE MANIFEST
+# ===========================================
+# File: manifests/shippingservice/manifest.yml
+applications:
+- name: shipping-service
+  memory: 128M
+  instances: 2
+  docker:
+    image: us-central1-docker.pkg.dev/google-samples/microservices-demo/shippingservice:v0.10.3
+  env:
+    PORT: "50051"
+    DISABLE_PROFILER: "1"
+  routes:
+  - route: shipping-service.apps.tp.penso.io
+  health-check-type: port
+
+---
+# ===========================================
+# EMAIL SERVICE MANIFEST
+# ===========================================
+# File: manifests/emailservice/manifest.yml
+applications:
+- name: email-service
+  memory: 128M
+  instances: 2
+  docker:
+    image: us-central1-docker.pkg.dev/google-samples/microservices-demo/emailservice:v0.10.3
+  env:
+    PORT: "8080"
+    DISABLE_PROFILER: "1"
+  routes:
+  - route: email-service.apps.tp.penso.io
+  health-check-type: port
+
+---
+# ===========================================
+# CHECKOUT SERVICE MANIFEST
+# ===========================================
+# File: manifests/checkoutservice/manifest.yml
+applications:
+- name: checkout-service
+  memory: 128M
+  instances: 2
+  docker:
+    image: us-central1-docker.pkg.dev/google-samples/microservices-demo/checkoutservice:v0.10.3
+  env:
+    PORT: "5050"
+    PRODUCT_CATALOG_SERVICE_ADDR: productcatalog-service.apps.tp.penso.io:443
+    SHIPPING_SERVICE_ADDR: shipping-service.apps.tp.penso.io:443
+    PAYMENT_SERVICE_ADDR: payment-service.apps.tp.penso.io:443
+    EMAIL_SERVICE_ADDR: email-service.apps.tp.penso.io:443
+    CURRENCY_SERVICE_ADDR: currency-service.apps.tp.penso.io:443
+    CART_SERVICE_ADDR: cart-service.apps.tp.penso.io:443
+  routes:
+  - route: checkout-service.apps.tp.penso.io
+  health-check-type: port
+
+---
+# ===========================================
+# RECOMMENDATION SERVICE MANIFEST
+# ===========================================
+# File: manifests/recommendationservice/manifest.yml
+applications:
+- name: recommendation-service
+  memory: 450M
+  instances: 2
+  docker:
+    image: us-central1-docker.pkg.dev/google-samples/microservices-demo/recommendationservice:v0.10.3
+  env:
+    PORT: "8080"
+    PRODUCT_CATALOG_SERVICE_ADDR: productcatalog-service.apps.tp.penso.io:443
+    DISABLE_PROFILER: "1"
+  routes:
+  - route: recommendation-service.apps.tp.penso.io
+  health-check-type: port
+
+---
+# ===========================================
+# AD SERVICE MANIFEST
+# ===========================================
+# File: manifests/adservice/manifest.yml
+applications:
+- name: ad-service
+  memory: 300M
+  instances: 2
+  docker:
+    image: us-central1-docker.pkg.dev/google-samples/microservices-demo/adservice:v0.10.3
+  env:
+    PORT: "9555"
+  routes:
+  - route: ad-service.apps.tp.penso.io
+  health-check-type: port
+
+---
+# ===========================================
+# LOAD GENERATOR MANIFEST
+# ===========================================
+# File: manifests/loadgenerator/manifest.yml
+applications:
+- name: load-generator
+  memory: 512M
+  instances: 1
+  docker:
+    image: us-central1-docker.pkg.dev/google-samples/microservices-demo/loadgenerator:v0.10.3
+  env:
+    FRONTEND_ADDR: microservices-demo.apps.tp.penso.io:443
+    USERS: "10"
+    RATE: "1"
+  no-route: true
+  health-check-type: process
+
+---
+# ===========================================
+# SERVICES SETUP COMMANDS
+# ===========================================
+# Run these commands before deploying applications:
+
+# Create Valkey service for cart
+# cf create-service valkey shared-vm valkey-cart
+
+# If using user-provided services for external dependencies:
+# cf create-user-provided-service valkey-cart -p '{"host":"your-valkey-host","port":"6379","password":"your-password"}'
+
+# ===========================================
+# ALTERNATIVE: Single manifest for all services
+# ===========================================
+# File: manifest-all.yml
+applications:
+- name: microservices-frontend
+  memory: 128M
+  instances: 2
+  docker:
+    image: us-central1-docker.pkg.dev/google-samples/microservices-demo/frontend:v0.10.3
+  env:
+    PORT: 8080
+    PRODUCT_CATALOG_SERVICE_ADDR: productcatalog-service.apps.tp.penso.io:443
+    CURRENCY_SERVICE_ADDR: currency-service.apps.tp.penso.io:443
+    CART_SERVICE_ADDR: cart-service.apps.tp.penso.io:443
+    RECOMMENDATION_SERVICE_ADDR: recommendation-service.apps.tp.penso.io:443
+    SHIPPING_SERVICE_ADDR: shipping-service.apps.tp.penso.io:443
+    CHECKOUT_SERVICE_ADDR: checkout-service.apps.tp.penso.io:443
+    AD_SERVICE_ADDR: ad-service.apps.tp.penso.io:443
+    ENABLE_PROFILER: "0"
+  routes:
+  - route: microservices-demo.apps.tp.penso.io
+  health-check-type: http
+  health-check-http-endpoint: /_healthz
+
+- name: cart-service
+  memory: 128M
+  instances: 2
+  docker:
+    image: us-central1-docker.pkg.dev/google-samples/microservices-demo/cartservice:v0.10.3
+  env:
+    REDIS_ADDR: valkey-cart.service.cf.internal:6379
+  services:
+  - valkey-cart
+  routes:
+  - route: cart-service.apps.tp.penso.io
+  health-check-type: port
+
+- name: productcatalog-service
+  memory: 128M
+  instances: 2
+  docker:
+    image: us-central1-docker.pkg.dev/google-samples/microservices-demo/productcatalogservice:v0.10.3
+  env:
+    PORT: "3550"
+    DISABLE_PROFILER: "1"
+  routes:
+  - route: productcatalog-service.apps.tp.penso.io
+  health-check-type: port
+
+- name: currency-service
+  memory: 128M
+  instances: 2
+  docker:
+    image: us-central1-docker.pkg.dev/google-samples/microservices-demo/currencyservice:v0.10.3
+  env:
+    PORT: "7000"
+    DISABLE_PROFILER: "1"
+  routes:
+  - route: currency-service.apps.tp.penso.io
+  health-check-type: port
+
+- name: payment-service
+  memory: 128M
+  instances: 2
+  docker:
+    image: us-central1-docker.pkg.dev/google-samples/microservices-demo/paymentservice:v0.10.3
+  env:
+    PORT: "50051"
+    DISABLE_PROFILER: "1"
+  routes:
+  - route: payment-service.apps.tp.penso.io
+  health-check-type: port
+
+- name: shipping-service
+  memory: 128M
+  instances: 2
+  docker:
+    image: us-central1-docker.pkg.dev/google-samples/microservices-demo/shippingservice:v0.10.3
+  env:
+    PORT: "50051"
+    DISABLE_PROFILER: "1"
+  routes:
+  - route: shipping-service.apps.tp.penso.io
+  health-check-type: port
+
+- name: email-service
+  memory: 128M
+  instances: 2
+  docker:
+    image: us-central1-docker.pkg.dev/google-samples/microservices-demo/emailservice:v0.10.3
+  env:
+    PORT: "8080"
+    DISABLE_PROFILER: "1"
+  routes:
+  - route: email-service.apps.tp.penso.io
+  health-check-type: port
+
+- name: checkout-service
+  memory: 128M
+  instances: 2
+  docker:
+    image: us-central1-docker.pkg.dev/google-samples/microservices-demo/checkoutservice:v0.10.3
+  env:
+    PORT: "5050"
+    PRODUCT_CATALOG_SERVICE_ADDR: productcatalog-service.apps.tp.penso.io:443
+    SHIPPING_SERVICE_ADDR: shipping-service.apps.tp.penso.io:443
+    PAYMENT_SERVICE_ADDR: payment-service.apps.tp.penso.io:443
+    EMAIL_SERVICE_ADDR: email-service.apps.tp.penso.io:443
+    CURRENCY_SERVICE_ADDR: currency-service.apps.tp.penso.io:443
+    CART_SERVICE_ADDR: cart-service.apps.tp.penso.io:443
+  routes:
+  - route: checkout-service.apps.tp.penso.io
+  health-check-type: port
+
+- name: recommendation-service
+  memory: 450M
+  instances: 2
+  docker:
+    image: us-central1-docker.pkg.dev/google-samples/microservices-demo/recommendationservice:v0.10.3
+  env:
+    PORT: "8080"
+    PRODUCT_CATALOG_SERVICE_ADDR: productcatalog-service.apps.tp.penso.io:443
+    DISABLE_PROFILER: "1"
+  routes:
+  - route: recommendation-service.apps.tp.penso.io
+  health-check-type: port
+
+- name: ad-service
+  memory: 300M
+  instances: 2
+  docker:
+    image: us-central1-docker.pkg.dev/google-samples/microservices-demo/adservice:v0.10.3
+  env:
+    PORT: "9555"
+  routes:
+  - route: ad-service.apps.tp.penso.io
+  health-check-type: port
+
+- name: load-generator
+  memory: 512M
+  instances: 1
+  docker:
+    image: us-central1-docker.pkg.dev/google-samples/microservices-demo/loadgenerator:v0.10.3
+  env:
+    FRONTEND_ADDR: microservices-demo.apps.tp.penso.io:443
+    USERS: "10"
+    RATE: "1"
+  no-route: true
+  health-check-type: process
